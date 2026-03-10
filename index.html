@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vintage Newspaper - Natural Crumple</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', serif;
+            background-color: #1a1a1a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        #newspaper-container {
+    width: 550px;
+
+    background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.45), transparent 55%),
+        radial-gradient(circle at 80% 70%, rgba(0,0,0,0.12), transparent 60%),
+        radial-gradient(circle at 40% 90%, rgba(255,255,255,0.25), transparent 60%),
+        linear-gradient(120deg,#f5f1d8,#e9dfb6,#f5f1d8);
+
+    padding: 35px;
+    position: relative;
+
+    border: 1px solid #d2b48c;
+
+    box-shadow:
+        0 15px 50px rgba(0,0,0,0.8),
+        inset 0 0 80px rgba(0,0,0,0.25),
+        inset 0 0 120px rgba(255,255,255,0.25);
+
+    color: #1a1a1a;
+    overflow: hidden;
+}
+
+        /* EFEK KUSUT RANDOM (Menghilangkan bentuk X) */
+        .paper-texture{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+
+    background-image:
+
+    repeating-linear-gradient(
+        35deg,
+        rgba(0,0,0,0.05) 0px,
+        rgba(0,0,0,0.05) 1px,
+        transparent 1px,
+        transparent 4px
+    ),
+
+    repeating-linear-gradient(
+        -40deg,
+        rgba(255,255,255,0.35) 0px,
+        rgba(255,255,255,0.35) 1px,
+        transparent 1px,
+        transparent 6px
+    );
+
+    opacity:0.45;
+    mix-blend-mode:multiply;
+    pointer-events:none;
+    z-index:2;
+}
+
+        /* Lipatan yang tidak simetris */
+        .random-creases{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+
+    background:
+
+    /* lipatan besar */
+    linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.55) 45%, rgba(0,0,0,0.15) 50%, transparent 55%),
+
+    /* lipatan tambahan */
+    linear-gradient(55deg, transparent 35%, rgba(0,0,0,0.10) 42%, transparent 50%),
+
+    linear-gradient(160deg, transparent 70%, rgba(255,255,255,0.45) 75%, transparent 80%),
+
+    /* efek remasan */
+    radial-gradient(circle at 30% 50%, rgba(0,0,0,0.15), transparent 55%),
+    radial-gradient(circle at 70% 35%, rgba(255,255,255,0.45), transparent 50%),
+
+    /* lipatan tengah koran */
+    linear-gradient(90deg,
+        transparent 48%,
+        rgba(0,0,0,0.15) 49%,
+        rgba(255,255,255,0.4) 50%,
+        rgba(0,0,0,0.15) 51%,
+        transparent 52%
+    );
+
+    opacity:0.7;
+    pointer-events:none;
+    z-index:3;
+}
+
+        .content-wrapper { position: relative; z-index: 10; }
+
+        /* Filter B&W yang cerah dan detail */
+        .filter-bw { filter: grayscale(100%) contrast(1.1) brightness(1.15); }
+        .filter-sepia { filter: sepia(0.5) contrast(1.1) brightness(1.1); }
+        .filter-none { filter: none; }
+
+        .header {
+            text-align: center;
+            border-top: 4px solid #1a1a1a;
+            border-bottom: 1.5px solid #1a1a1a;
+            margin-bottom: 20px;
+            padding: 10px 0;
+        }
+
+        .header h1 { margin: 0; font-size: 70px; text-transform: uppercase; font-weight: 900; line-height: 0.8; }
+
+        .photo-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 25px; }
+        .photo-frame {
+            background: #e5e5e5;
+            border: 1.5px solid #1a1a1a;
+            overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .active-frame { border: 4px solid #c0392b !important; }
+        .main-frame { height: 400px; }
+        .side-frame { height: 175px; margin-bottom: 15px; }
+
+        .preview-video, .captured-img { width: 100%; height: 100%; object-fit: cover; }
+        .no-mirror { transform: scaleX(-1); }
+
+        .headline-center {
+            font-weight: bold; font-size: 24px; text-transform: uppercase;
+            text-align: center; margin: 15px 0 10px 0; border-bottom: 2.5px solid #1a1a1a;
+            padding-bottom: 5px;
+        }
+
+        .content-text { font-size: 14px; line-height: 1.4; text-align: justify; }
+
+        #timer-display {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 120px; color: white; z-index: 100; text-shadow: 0 0 30px rgba(0,0,0,0.8);
+            display: none; font-weight: bold;
+        }
+
+        .controls { margin-top: 25px; display: flex; gap: 10px; justify-content: center; }
+        button, select { padding: 12px 20px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; background: #333; color: white; }
+    </style>
+</head>
+<body>
+
+    <div id="newspaper-container">
+        <div class="paper-texture"></div>
+        <div class="random-creases"></div>
+        <div id="timer-display">3</div>
+        
+        <div class="content-wrapper">
+            <div class="header">
+                <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; border-bottom: 1px solid #1a1a1a; padding-bottom: 5px; margin-bottom: 5px;">
+                    <span>VOL. 01 NO. 01</span>
+                    <span>COLLEGE EDITION</span>
+                    <span>EST. 2026</span>
+                </div>
+                <h1>BREAKING NEWS</h1>
+            </div>
+
+            <div class="photo-layout">
+                <div class="left-col">
+                    <div class="photo-frame main-frame" id="frame-0">
+                        <video id="video-0" autoplay playsinline class="no-mirror preview-video filter-bw"></video>
+                        <img id="img-0" class="captured-img filter-bw" style="display:none;">
+                    </div>
+                    <div class="headline-center">THESE MOMENTS WILL NEVER FADE</div>
+                    <div class="content-text">
+                        The laughter, the late conversations, and the countless memories we created together have become part of a story we will always remember. Time may continue to move forward, but the happiness captured in ini akan tetap selamanya. Every photo holds a small piece of our journey, reminding us of the friendship, joy, and unforgettable days we shared.
+                    </div>
+                </div>
+
+                <div class="right-col">
+                    <div style="font-size: 11px; font-weight: bold; margin-bottom: 10px; text-align: center; text-transform: uppercase;">
+                        "YOU DONT REALIZE THE CHAPTER YOU ARE LIVING IN UNTIL IT IS THE VERY LAST TIME YOU WILL EVER GET TO LIVE IN IT"
+                    </div>
+                    
+                    <div class="photo-frame side-frame" id="frame-1">
+                        <video id="video-1" autoplay playsinline class="no-mirror preview-video filter-bw" style="display:none;"></video>
+                        <img id="img-1" class="captured-img filter-bw" style="display:none;">
+                    </div>
+
+                    <div style="font-weight: bold; text-align: center; text-transform: uppercase; font-size: 14px; margin: 15px 0 5px 0; border-bottom: 1px solid #1a1a1a;">MEMORIES THAT LAST</div>
+                    <div class="content-text" style="font-size: 12px; text-align: center;">
+                        Here’s to the moments we didn’t plan, the laughter we couldn’t stop, and the memories we didn’t know we were creating. These are the days we will look back on and smile about.
+                    </div>
+
+                    <div class="photo-frame side-frame" style="margin-top:20px;" id="frame-2">
+                        <video id="video-2" autoplay playsinline class="no-mirror preview-video filter-bw" style="display:none;"></video>
+                        <img id="img-2" class="captured-img filter-bw" style="display:none;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <select id="filter-select" onchange="updateFilters()">
+            <option value="filter-bw">B&W Soft</option>
+            <option value="filter-sepia">Vintage Sepia</option>
+            <option value="filter-none">Original</option>
+        </select>
+        <button id="main-btn" style="background:#c0392b" onclick="startAutoSession()">Mulai Sesi Foto</button>
+        <button onclick="downloadImage()" style="background: #2980b9;">Download</button>
+        <button onclick="location.reload()">Reset</button>
+    </div>
+
+    <canvas id="hidden-canvas" style="display:none;"></canvas>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        let stream = null;
+        let currentFilter = 'filter-bw';
+
+        async function init() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                document.getElementById('video-0').srcObject = stream;
+            } catch (e) { alert("Kamera tidak aktif."); }
+        }
+
+        function updateFilters() {
+            currentFilter = document.getElementById('filter-select').value;
+            document.querySelectorAll('.preview-video, .captured-img').forEach(el => {
+                const isMirror = el.classList.contains('no-mirror');
+                el.className = isMirror ? `no-mirror preview-video ${currentFilter}` : `captured-img ${currentFilter}`;
+            });
+        }
+
+        async function startAutoSession() {
+            document.getElementById('main-btn').disabled = true;
+            for (let i = 0; i < 3; i++) {
+                await new Promise((resolve) => {
+                    document.querySelectorAll('.photo-frame').forEach((f, idx) => {
+                        f.classList.toggle('active-frame', idx === i);
+                        const v = document.getElementById(`video-${idx}`);
+                        if (idx === i) { v.style.display = 'block'; v.srcObject = stream; }
+                    });
+
+                    let count = 3;
+                    const timerUI = document.getElementById('timer-display');
+                    timerUI.style.display = 'block'; timerUI.innerText = count;
+
+                    const interval = setInterval(() => {
+                        count--;
+                        if (count > 0) { timerUI.innerText = count; } 
+                        else {
+                            clearInterval(interval);
+                            timerUI.style.display = 'none';
+                            const vid = document.getElementById(`video-${i}`);
+                            const img = document.getElementById(`img-${i}`);
+                            const canvas = document.getElementById('hidden-canvas');
+                            const ctx = canvas.getContext('2d');
+                            const frame = document.getElementById(`frame-${i}`);
+                            const frameRatio = frame.offsetWidth / frame.offsetHeight;
+                            const sw = vid.videoHeight * frameRatio;
+                            const sx = (vid.videoWidth - sw) / 2;
+
+                            canvas.width = frame.offsetWidth * 2; canvas.height = frame.offsetHeight * 2;
+                            ctx.save(); ctx.translate(canvas.width, 0); ctx.scale(-1, 1);
+                            
+                            if(currentFilter === 'filter-bw') ctx.filter = 'grayscale(100%) contrast(1.1) brightness(1.15)';
+                            else if(currentFilter === 'filter-sepia') ctx.filter = 'sepia(0.5) contrast(1.1) brightness(1.1)';
+                            
+                            ctx.drawImage(vid, sx, 0, sw, vid.videoHeight, 0, 0, canvas.width, canvas.height);
+                            ctx.restore();
+                            img.src = canvas.toDataURL('image/png');
+                            img.style.display = 'block'; vid.style.display = 'none';
+                            setTimeout(resolve, 800);
+                        }
+                    }, 1000);
+                });
+            }
+        }
+
+        function downloadImage() {
+            document.querySelectorAll('.photo-frame').forEach(f => f.classList.remove('active-frame'));
+            html2canvas(document.getElementById('newspaper-container'), { scale: 2 }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'newspaper-natural-crumple.png';
+                link.href = canvas.toDataURL(); link.click();
+            });
+        }
+        init();
+    </script>
+</body>
+</html>
